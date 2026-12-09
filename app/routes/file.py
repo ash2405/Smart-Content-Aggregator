@@ -8,7 +8,11 @@ router = APIRouter(
     tags=["Files"]
 )
 
-@router.post("/upload/{article_id}")
+@router.post(
+    "/upload/{article_id}",
+    summary="Upload File",
+    description="Upload a file and associate it with the specified article.",
+)
 async def upload_file(
     article_id:int,
     file:UploadFile = File(...),

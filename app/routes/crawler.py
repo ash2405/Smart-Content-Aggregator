@@ -17,7 +17,9 @@ router = APIRouter(
 
 @router.post(
       '/run/{source_id}',
-      response_model=CrawlerResponse)
+      response_model=CrawlerResponse,
+      summary="Run Crawler",
+      description="Run the crawler synchronously for the specified source.")
 async def trigger_crawler(
     source_id:int,
     db: AsyncSession = Depends(get_db)
@@ -38,7 +40,9 @@ async def trigger_crawler(
 
 @router.post(
       '/run/bg/{source_id}',
-      response_model=CrawlerBGResponse)
+      response_model=CrawlerBGResponse,
+      summary="Run Crawler in Background",
+      description="Schedule a background crawling task for the specified source.")
 async def trigger_crawler(
     source_id:int,
     background_task: BackgroundTasks):

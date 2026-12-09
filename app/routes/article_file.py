@@ -19,6 +19,8 @@ router = APIRouter(
     "/{article_id}/files",
     response_model=ArticleFileResponse,
     status_code=201,
+    summary="Upload Article File",
+    description="Upload and associate a file with the specified article.",
 )
 async def upload_article_file(
     article_id: int = Path(gt=0),
@@ -31,14 +33,23 @@ async def upload_article_file(
         db=db,
     )
 
-@router.get('/{article_id}')
+@router.get(
+    '/{article_id}',
+    summary="Get Article Files",
+    description="Retrieve files associated with the specified article.",
+)
 async def get_article_file_by_id(
     article_id:int,
     db:AsyncSession = Depends(get_db)
 ):
     return get_article_file_service(db=db,article_id=article_id)
 
-@router.get('/{article_id}/file/{file_id}',response_model=ArticleFileResponse)
+@router.get(
+    '/{article_id}/file/{file_id}',
+    response_model=ArticleFileResponse,
+    summary="Download Article File",
+    description="Download a specific file associated with the specified article.",
+)
 async def article_file_download_by_id(
     file_id:int,
     article_id=int,

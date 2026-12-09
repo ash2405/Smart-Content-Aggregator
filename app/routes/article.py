@@ -28,6 +28,8 @@ router = APIRouter(
     "/",
     response_model=ArticleResponse,
     status_code=status.HTTP_201_CREATED,
+    summary="Create Article",
+    description="Create a new article from the supplied article data.",
 )
 async def create_article(
     article: ArticleCreate,
@@ -36,7 +38,12 @@ async def create_article(
     return await create_article_service(article, db)
 
 
-@router.get("/", response_model=ArticleListResponse)
+@router.get(
+    "/",
+    response_model=ArticleListResponse,
+    summary="List Articles",
+    description="Retrieve a paginated list of articles, with optional search and source filtering.",
+)
 @limiter.limit("2/minute")
 async def get_articles(
     request:Request,
@@ -52,7 +59,12 @@ async def get_articles(
 
 
 
-@router.put("/{article_id}", response_model=ArticleUpdate)
+@router.put(
+    "/{article_id}",
+    response_model=ArticleUpdate,
+    summary="Update Article",
+    description="Update an existing article using the supplied article fields.",
+)
 async def update_article(
     article_data: ArticleUpdate = Body(...),
     article_id: int = Path(gt=0),
@@ -60,14 +72,23 @@ async def update_article(
 ):
     return await update_article_service(article_id, article_data, db)
 
-@router.delete("/{article_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{article_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete Article",
+    description="Permanently delete the article with the specified ID.",
+)
 async def delete_article(
     article_id: int = Path(gt=0),
     db: AsyncSession = Depends(get_db),
 ):
     return await delete_article_service(article_id, db)
 
-@router.post('/external')
+@router.post(
+    '/external',
+    summary="Create Articles from Source",
+    description="Fetch and save articles from an external source.",
+)
 async def create_external_artcile(
     source_id:int,
     db:AsyncSession=Depends(get_db)
@@ -77,7 +98,12 @@ async def create_external_artcile(
         db=db
     )
 
-@router.get("/t/{article_id}", response_model=ArticleResponse)
+@router.get(
+    "/t/{article_id}",
+    response_model=ArticleResponse,
+    summary="Get Article",
+    description="Retrieve detailed information for the article with the specified ID.",
+)
 @limiter.limit("2/minute")
 async def get_article_by_id(
     request:Request,
@@ -87,7 +113,11 @@ async def get_article_by_id(
     return await get_article_by_id_service(article_id, db)
 
 # Celery process task for process article
-@router.post("/process")
+@router.post(
+    "/process",
+    summary="Process Article",
+    description="Start an asynchronous task to process the specified article.",
+)
 async def process_article(
     article_id:int
 ):
@@ -110,7 +140,11 @@ async def process_article(
         raise exc
 
 # Check task status 
-@router.get("/status/{article_id}")
+@router.get(
+    "/status/{article_id}",
+    summary="Get Article Task Status",
+    description="Retrieve the status and result of the processing task for an article.",
+)
 async def check_task_status(
     article_id
 ):
@@ -147,7 +181,11 @@ async def check_task_status(
         "result":task_result.result
     }
 
-@router.get("/task-status/{task_id}")
+@router.get(
+    "/task-status/{task_id}",
+    summary="Get Celery Task Status",
+    description="Retrieve the current status, message, and result for a Celery task.",
+)
 async def get_task_status(task_id: str):
 
     task_result = AsyncResult(

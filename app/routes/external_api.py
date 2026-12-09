@@ -8,7 +8,11 @@ router = APIRouter(
 )
 
 
-@router.get("/")
+@router.get(
+    "/",
+    summary="Get External News",
+    description="Fetch articles from configured external news providers.",
+)
 async def get_external_articles():
     articles = await fetch_external_articles()
 

@@ -12,7 +12,11 @@ router = APIRouter(
     tags=["Job"]
 )
 
-@router.post('/crawl')
+@router.post(
+    '/crawl',
+    summary="Create Crawl Job",
+    description="Create a crawl job and start its Celery task asynchronously.",
+)
 async def creat_task_job(
     db:AsyncSession = Depends(get_db)
 ):
@@ -35,7 +39,11 @@ async def creat_task_job(
     return update_job
 
 
-@router.get('/crawl/{job_id}')
+@router.get(
+    '/crawl/{job_id}',
+    summary="Get Crawl Job",
+    description="Retrieve the status and details of the crawl job with the specified ID.",
+)
 async def get_job_info(
     job_id:int,
     db: AsyncSession = Depends(get_db),
