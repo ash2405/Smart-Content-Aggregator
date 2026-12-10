@@ -41,7 +41,7 @@ async def get_all_articles(
     limit: int = 10,
     search: str | None = None,
     source_id: int | None = None,
-)-> ArticleListResponse:
+)-> dict:
     # Base queries
     query = select(Article)
     query_count = select(func.count()).select_from(Article)

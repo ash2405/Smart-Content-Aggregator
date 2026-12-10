@@ -99,7 +99,7 @@ async def get_articles_service(
     artilce_list =  await get_all_articles(db, skip=skip, limit=limit, search=search, source_id=source_id)
     response = ArticleListResponse.model_validate(artilce_list).model_dump(mode="json")
     await set_cache(key=cache_key,value=json.dumps(response),ttl=60)
-    return artilce_list
+    return response
 
 
 async def get_article_by_id_service(
