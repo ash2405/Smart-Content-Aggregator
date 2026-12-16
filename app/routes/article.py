@@ -55,10 +55,6 @@ async def get_articles(
 ):
     return await get_articles_service(db, limit, skip, search, source_id)
 
-
-
-
-
 @router.put(
     "/{article_id}",
     response_model=ArticleUpdate,

@@ -727,3 +727,43 @@ Job
    * Article Files
    * Articles
    * Source
+   * Authentication : tests/test_auth
+   * Celery Background Job Testing
+```text
+   1. Crawl job successfully trigger hona.
+   2. Job ID return hona.
+   3. Job status – PENDING.
+   4. Job status – COMPLETED.
+   5. Job failure handling.
+```
+
+# Code Cleanup & Error Handling
+```text 
+      1. Custom Exception Handling Review
+         - Custom exceptions provide reusable, consistent, and maintainable error handling by encapsulating application-specific error behavior.
+         - update in expection_handler.py
+         - app/main.py
+      2. Global Exception Handler
+         - Validation Exception Handler (RequestValidationError)
+      3. HTTP Status Codes Consistency
+      4. Try-Except Best Practices
+      5. Logging & Request ID Review
+      6. API Response Consistency
+      7. Code Refactoring
+      8. Unnecessary Code & Duplicate Logic Removal
+```
+### `Custom Excetion Handling Review`
+   ```text
+   Exception	            HTTP Status	   Purpose
+   NotFoundException	        404	         Resource not found
+   BadRequestException	        400	         Invalid request / business validation
+   ConflictException    	    409	         Duplicate resource
+   ForbiddenException	        403	         Permission denied
+   UnauthorizedException	    401	         Authentication required
+   ```
+
+### `Request Validation Error Handling`
+   - Suppose ArticleCreate mein title required hai, lekin client title send nahi karta.
+   - exception_handlers.py : validation_exception_handler
+   - import on main.py
+

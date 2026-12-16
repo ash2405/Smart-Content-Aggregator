@@ -1,10 +1,11 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 
 from app.core.rate_limiter import limiter
 from app.core.lifespan import lifespan
 from app.core.middleware import RequestLoggingMiddleware
-from app.exceptions.exception_handlers import  app_exception_handler, unexpected_exception_handler
+from app.exceptions.exception_handlers import  app_exception_handler, unexpected_exception_handler, validation_exception_handler
 from app.exceptions.exceptions_log import NotFoundException
 from app.routes import api_router
 from app.core.config import settings
@@ -34,7 +35,11 @@ def create_app():
     )
     # # 1. Register exception handlers
     # app.add_exception_handler(NotFoundException, app_exception_handler)
-    # app.add_exception_handler(Exception, unexpected_exception_handler)
+    app.add_exception_handler(HTTPException, app_exception_handler  )
+    app.add_exception_handler(Exception, unexpected_exception_handler)
+    app.add_exception_handler(RequestValidationError, validation_exception_handler)
+    
+  
 
     # 2. Register middleware
     app.add_middleware(RequestLoggingMiddleware)

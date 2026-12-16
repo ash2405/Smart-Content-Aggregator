@@ -1,20 +1,33 @@
-from fastapi import Request
+
+from fastapi import Request, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from loguru import logger
 
-from app.exceptions.exceptions_log import NotFoundException
 
 async def app_exception_handler(
     request: Request,
-    exc: NotFoundException,
+    exc: HTTPException,
 ) -> JSONResponse:
+
+    error_codes = {
+        400: "BAD_REQUEST",
+        401: "UNAUTHORIZED",
+        403: "FORBIDDEN",
+        404: "NOT_FOUND",
+        409: "CONFLICT",
+    }
+
     return JSONResponse(
         status_code=exc.status_code,
         content={
             "success": False,
             "error": {
-                "code": exc.error_code,
-                "message": exc.message,
+                "code": error_codes.get(
+                    exc.status_code,
+                    "HTTP_ERROR"
+                ),
+                "message": exc.detail,
             },
         },
     )
@@ -24,6 +37,7 @@ async def unexpected_exception_handler(
     request: Request,
     exc: Exception,
 ) -> JSONResponse:
+
     logger.exception(
         "Unhandled exception on {} {}",
         request.method,
@@ -37,6 +51,23 @@ async def unexpected_exception_handler(
             "error": {
                 "code": "INTERNAL_SERVER_ERROR",
                 "message": "An unexpected error occurred",
+            },
+        },
+    )
+
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "success": False,
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request validation failed",
+                "details": exc.errors(),
             },
         },
     )
